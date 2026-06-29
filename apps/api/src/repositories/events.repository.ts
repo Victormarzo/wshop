@@ -7,6 +7,11 @@ export async function findAllEvents() {
 export async function findEventById(id: number) {
   return prisma.event.findUnique({
     where: { id },
-    include: { activities: { orderBy: { startTime: 'asc' } } },
+    include: {
+      activities: {
+        orderBy: { startTime: 'asc' },
+        include: { _count: { select: { enrollments: true } } },
+      },
+    },
   });
 }
