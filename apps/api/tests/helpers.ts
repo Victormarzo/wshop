@@ -4,6 +4,8 @@ import * as jwt from 'jsonwebtoken';
 export async function cleanDb() {
   await prisma.session.deleteMany({});
   await prisma.user.deleteMany({});
+  await prisma.activity.deleteMany({});
+  await prisma.event.deleteMany({});
 }
 
 export async function generateValidToken(userId: number): Promise<string> {
