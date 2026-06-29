@@ -9,7 +9,7 @@
     "test:coverage": "NODE_ENV=test jest --passWithNoTests --runInBand --coverage",
     "test:watch": "NODE_ENV=test jest --watch --passWithNoTests --runInBand",
     "lint": "eslint .",
-    "migration:run": "prisma migrate deploy",
+    "migration:run": "dotenv -e .env.development -- prisma migrate deploy",
     "migration:generate": "dotenv -e .env.development -- prisma migrate dev",
     "migration:run:test": "dotenv -e .env.test -- prisma migrate deploy",
     "seed": "dotenv -e .env.development -- ts-node prisma/seed.ts"
