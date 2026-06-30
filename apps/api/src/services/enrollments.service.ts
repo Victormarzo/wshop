@@ -1,4 +1,4 @@
-import { notFoundError, conflictError, badRequestError } from '@/errors';
+import { notFoundError, conflictError, badRequestError, forbiddenError } from '@/errors';
 import * as enrollmentsRepository from '@/repositories/enrollments.repository';
 
 export async function enroll(userId: number, activityId: number) {
@@ -16,4 +16,11 @@ export async function enroll(userId: number, activityId: number) {
 
 export async function listEnrollments(userId: number) {
   return enrollmentsRepository.findEnrollmentsByUser(userId);
+}
+
+export async function cancelEnrollment(userId: number, enrollmentId: number) {
+  const enrollment = await enrollmentsRepository.findEnrollmentById(enrollmentId);
+  if (!enrollment) throw notFoundError();
+  if (enrollment.userId !== userId) throw forbiddenError();
+  return enrollmentsRepository.deleteEnrollment(enrollmentId);
 }

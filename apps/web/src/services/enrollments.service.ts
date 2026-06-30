@@ -27,3 +27,7 @@ export async function enroll(activityId: number): Promise<Enrollment> {
   const { data } = await api.post('/enrollments', { activityId });
   return data;
 }
+
+export async function cancelEnrollment(enrollmentId: number): Promise<void> {
+  await api.delete(`/enrollments/${enrollmentId}`);
+}

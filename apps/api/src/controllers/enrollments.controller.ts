@@ -11,3 +11,8 @@ export async function list(req: Request, res: Response) {
   const enrollments = await enrollmentsService.listEnrollments(req.userId!);
   res.status(httpStatus.OK).json(enrollments);
 }
+
+export async function cancel(req: Request, res: Response) {
+  await enrollmentsService.cancelEnrollment(req.userId!, Number(req.params.id));
+  res.sendStatus(httpStatus.NO_CONTENT);
+}

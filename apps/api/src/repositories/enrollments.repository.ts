@@ -23,3 +23,11 @@ export async function findEnrollmentsByUser(userId: number) {
     orderBy: { createdAt: 'asc' },
   });
 }
+
+export async function findEnrollmentById(id: number) {
+  return prisma.enrollment.findUnique({ where: { id } });
+}
+
+export async function deleteEnrollment(id: number) {
+  return prisma.enrollment.delete({ where: { id } });
+}

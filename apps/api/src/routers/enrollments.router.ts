@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { authenticateToken, validateBody } from '@/middlewares';
-import { enrollmentSchema } from '@/schemas/enrollments.schema';
+import { authenticateToken, validateBody, validateParams } from '@/middlewares';
+import { enrollmentSchema, enrollmentIdParamSchema } from '@/schemas/enrollments.schema';
 import * as enrollmentsController from '@/controllers/enrollments.controller';
 
 const enrollmentsRouter = Router();
@@ -9,5 +9,10 @@ enrollmentsRouter.use(authenticateToken);
 
 enrollmentsRouter.post('/', validateBody(enrollmentSchema), enrollmentsController.enroll);
 enrollmentsRouter.get('/', enrollmentsController.list);
+enrollmentsRouter.delete(
+  '/:id',
+  validateParams(enrollmentIdParamSchema),
+  enrollmentsController.cancel,
+);
 
 export { enrollmentsRouter };

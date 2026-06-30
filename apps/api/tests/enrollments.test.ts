@@ -119,3 +119,57 @@ describe('GET /enrollments', () => {
     expect(res.body[0]).toMatchObject({ userId: user.id, activityId: activity.id });
   });
 });
+
+describe('DELETE /enrollments/:id', () => {
+  it('should return 401 when no token is provided', async () => {
+    const res = await server.delete('/enrollments/1');
+    expect(res.status).toBe(httpStatus.UNAUTHORIZED);
+  });
+
+  it('should return 400 when id is not a number', async () => {
+    const user = await createUser();
+    const token = await generateValidToken(user.id);
+
+    const res = await server.delete('/enrollments/abc').set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(httpStatus.BAD_REQUEST);
+  });
+
+  it('should return 404 when enrollment does not exist', async () => {
+    const user = await createUser();
+    const token = await generateValidToken(user.id);
+
+    const res = await server.delete('/enrollments/999999').set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(httpStatus.NOT_FOUND);
+  });
+
+  it('should return 403 when enrollment belongs to another user', async () => {
+    const user = await createUser();
+    const other = await createUser();
+    const token = await generateValidToken(user.id);
+    const event = await createEvent();
+    const activity = await createActivity(event.id);
+    const enrollment = await createEnrollment(other.id, activity.id);
+
+    const res = await server
+      .delete(`/enrollments/${enrollment.id}`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(httpStatus.FORBIDDEN);
+  });
+
+  it('should return 204 on success', async () => {
+    const user = await createUser();
+    const token = await generateValidToken(user.id);
+    const event = await createEvent();
+    const activity = await createActivity(event.id);
+    const enrollment = await createEnrollment(user.id, activity.id);
+
+    const res = await server
+      .delete(`/enrollments/${enrollment.id}`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(httpStatus.NO_CONTENT);
+  });
+});

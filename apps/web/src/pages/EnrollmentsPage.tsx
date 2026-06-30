@@ -1,9 +1,9 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useUser } from '@/contexts/UserContext';
-import useAsync from '@/hooks/useAsync';
-import { getEnrollments, type Enrollment } from '@/services/enrollments.service';
+import { getEnrollments, cancelEnrollment, type Enrollment } from '@/services/enrollments.service';
 
 const ACTIVITY_TYPE_LABEL: Record<string, string> = {
   PALESTRA: 'Palestra',
@@ -14,11 +14,32 @@ const ACTIVITY_TYPE_LABEL: Record<string, string> = {
 export default function EnrollmentsPage() {
   const navigate = useNavigate();
   const { setUserData } = useUser();
-  const { data: enrollments, loading, error } = useAsync<Enrollment[]>(getEnrollments);
+  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [canceling, setCanceling] = useState<number | null>(null);
+
+  useEffect(() => {
+    getEnrollments()
+      .then(setEnrollments)
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
+  }, []);
 
   function handleSignOut() {
     setUserData({ token: '', user: null });
     navigate('/sign-in');
+  }
+
+  async function handleCancel(e: React.MouseEvent, enrollmentId: number) {
+    e.stopPropagation();
+    setCanceling(enrollmentId);
+    try {
+      await cancelEnrollment(enrollmentId);
+      setEnrollments((prev) => prev.filter((en) => en.id !== enrollmentId));
+    } finally {
+      setCanceling(null);
+    }
   }
 
   function formatDateTime(dateStr: string) {
@@ -53,12 +74,12 @@ export default function EnrollmentsPage() {
         {loading && <p className="text-slate-500">Carregando...</p>}
         {error && <p className="text-red-500">Erro ao carregar inscrições.</p>}
 
-        {enrollments && enrollments.length === 0 && (
+        {!loading && enrollments.length === 0 && (
           <p className="text-slate-500">Você ainda não se inscreveu em nenhuma atividade.</p>
         )}
 
         <div className="flex flex-col gap-4">
-          {enrollments?.map((enrollment) => (
+          {enrollments.map((enrollment) => (
             <Card
               key={enrollment.id}
               className="cursor-pointer hover:shadow-md transition-shadow"
@@ -73,14 +94,25 @@ export default function EnrollmentsPage() {
                   </span>
                 </div>
               </CardHeader>
-              <CardContent className="text-sm text-slate-600 flex flex-col gap-1">
-                <p className="font-medium">{enrollment.activity?.event.title}</p>
-                <p className="text-xs text-slate-500">
-                  {enrollment.activity
-                    ? `${formatDateTime(enrollment.activity.startTime)} — ${formatDateTime(enrollment.activity.endTime)}`
-                    : ''}
-                </p>
-                <p className="text-xs text-slate-500">{enrollment.activity?.location}</p>
+              <CardContent className="text-sm text-slate-600 flex flex-col gap-3">
+                <div className="flex flex-col gap-1">
+                  <p className="font-medium">{enrollment.activity?.event.title}</p>
+                  <p className="text-xs text-slate-500">
+                    {enrollment.activity
+                      ? `${formatDateTime(enrollment.activity.startTime)} — ${formatDateTime(enrollment.activity.endTime)}`
+                      : ''}
+                  </p>
+                  <p className="text-xs text-slate-500">{enrollment.activity?.location}</p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="self-start text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+                  disabled={canceling === enrollment.id}
+                  onClick={(e) => handleCancel(e, enrollment.id)}
+                >
+                  {canceling === enrollment.id ? 'Cancelando...' : 'Cancelar inscrição'}
+                </Button>
               </CardContent>
             </Card>
           ))}
