@@ -26,7 +26,15 @@ export default function EventsPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="bg-white border-b px-6 py-4 flex items-center justify-between">
-        <h1 className="text-xl font-bold">wshop</h1>
+        <div className="flex items-center gap-4">
+          <h1 className="text-xl font-bold">wshop</h1>
+          <Button variant="ghost" size="sm" onClick={() => navigate('/events')}>
+            Eventos
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => navigate('/enrollments')}>
+            Minhas inscrições
+          </Button>
+        </div>
         <Button variant="outline" size="sm" onClick={handleSignOut}>
           Sair
         </Button>

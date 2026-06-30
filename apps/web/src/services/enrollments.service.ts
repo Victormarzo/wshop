@@ -4,6 +4,18 @@ export type Enrollment = {
   id: number;
   userId: number;
   activityId: number;
+  activity?: {
+    id: number;
+    title: string;
+    type: string;
+    startTime: string;
+    endTime: string;
+    location: string;
+    event: {
+      id: number;
+      title: string;
+    };
+  };
 };
 
 export async function getEnrollments(): Promise<Enrollment[]> {
