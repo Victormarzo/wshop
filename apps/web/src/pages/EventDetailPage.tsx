@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Navbar from '@/components/Navbar';
@@ -14,6 +14,7 @@ const ACTIVITY_TYPE_LABEL: Record<string, string> = {
 
 export default function EventDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const location = useLocation();
 
   const [event, setEvent] = useState<Event | null>(null);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
@@ -23,22 +24,15 @@ export default function EventDetailPage() {
   const [feedback, setFeedback] = useState<Record<number, string>>({});
 
   useEffect(() => {
-    async function load() {
-      try {
-        const [eventData, enrollmentsData] = await Promise.all([
-          getEvent(Number(id)),
-          getEnrollments(),
-        ]);
-        setEvent(eventData);
-        setEnrollments(enrollmentsData);
-      } catch {
-        setError('Erro ao carregar evento.');
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
+    getEvent(Number(id))
+      .then(setEvent)
+      .catch(() => setError('Erro ao carregar evento.'))
+      .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    getEnrollments().then(setEnrollments);
+  }, [location.key]);
 
   async function handleEnroll(activityId: number) {
     setEnrolling(activityId);
