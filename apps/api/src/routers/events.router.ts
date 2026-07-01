@@ -1,9 +1,9 @@
-import { Router } from 'express';
+import { Router, IRouter } from 'express';
 import { authenticateToken, validateParams } from '@/middlewares';
 import { eventIdParamSchema } from '@/schemas/events.schema';
 import * as eventsController from '@/controllers/events.controller';
 
-const eventsRouter = Router();
+const eventsRouter: IRouter = Router();
 
 eventsRouter.use(authenticateToken);
 
