@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useUser } from '@/contexts/UserContext';
+import Navbar from '@/components/Navbar';
 import { getEnrollments, cancelEnrollment, type Enrollment } from '@/services/enrollments.service';
 
 const ACTIVITY_TYPE_LABEL: Record<string, string> = {
@@ -13,7 +13,6 @@ const ACTIVITY_TYPE_LABEL: Record<string, string> = {
 
 export default function EnrollmentsPage() {
   const navigate = useNavigate();
-  const { setUserData } = useUser();
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -25,11 +24,6 @@ export default function EnrollmentsPage() {
       .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
-
-  function handleSignOut() {
-    setUserData({ token: '', user: null });
-    navigate('/sign-in');
-  }
 
   async function handleCancel(e: React.MouseEvent, enrollmentId: number) {
     e.stopPropagation();
@@ -53,20 +47,7 @@ export default function EnrollmentsPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <h1 className="text-xl font-bold">wshop</h1>
-          <Button variant="ghost" size="sm" onClick={() => navigate('/events')}>
-            Eventos
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => navigate('/enrollments')}>
-            Minhas inscrições
-          </Button>
-        </div>
-        <Button variant="outline" size="sm" onClick={handleSignOut}>
-          Sair
-        </Button>
-      </header>
+      <Navbar />
 
       <main className="max-w-3xl mx-auto px-4 py-8">
         <h2 className="text-2xl font-bold mb-6">Minhas inscrições</h2>

@@ -1,19 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { useUser } from '@/contexts/UserContext';
+import Navbar from '@/components/Navbar';
 import useAsync from '@/hooks/useAsync';
 import { getEvents, type Event } from '@/services/events.service';
 
 export default function EventsPage() {
   const navigate = useNavigate();
-  const { setUserData } = useUser();
   const { data: events, loading, error } = useAsync<Event[]>(getEvents);
-
-  function handleSignOut() {
-    setUserData({ token: '', user: null });
-    navigate('/sign-in');
-  }
 
   function formatDate(dateStr: string) {
     return new Date(dateStr).toLocaleDateString('pt-BR', {
@@ -25,20 +18,7 @@ export default function EventsPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <h1 className="text-xl font-bold">wshop</h1>
-          <Button variant="ghost" size="sm" onClick={() => navigate('/events')}>
-            Eventos
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => navigate('/enrollments')}>
-            Minhas inscrições
-          </Button>
-        </div>
-        <Button variant="outline" size="sm" onClick={handleSignOut}>
-          Sair
-        </Button>
-      </header>
+      <Navbar />
 
       <main className="max-w-3xl mx-auto px-4 py-8">
         <h2 className="text-2xl font-bold mb-6">Eventos</h2>

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import Navbar from '@/components/Navbar';
 import { getEvent, type Event } from '@/services/events.service';
 import { getEnrollments, enroll, type Enrollment } from '@/services/enrollments.service';
 
@@ -13,7 +14,6 @@ const ACTIVITY_TYPE_LABEL: Record<string, string> = {
 
 export default function EventDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
 
   const [event, setEvent] = useState<Event | null>(null);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
@@ -90,12 +90,7 @@ export default function EventDetailPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b px-6 py-4 flex items-center gap-4">
-        <Button variant="outline" size="sm" onClick={() => navigate('/events')}>
-          ← Voltar
-        </Button>
-        <h1 className="text-xl font-bold">wshop</h1>
-      </header>
+      <Navbar showBack />
 
       <main className="max-w-3xl mx-auto px-4 py-8">
         <div className="mb-8">
