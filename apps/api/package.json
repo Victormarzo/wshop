@@ -4,8 +4,8 @@
   "scripts": {
     "dev": "NODE_ENV=development nodemon",
     "build": "prisma generate && tsc -p tsconfig.build.json",
-    "start": "node dist/server.js",
-    "start:prod": "prisma migrate deploy && node dist/server.js",
+    "start": "node dist/src/server.js",
+    "start:prod": "prisma migrate deploy && node dist/src/server.js",
     "test": "NODE_ENV=test jest --passWithNoTests --runInBand",
     "test:coverage": "NODE_ENV=test jest --passWithNoTests --runInBand --coverage",
     "test:watch": "NODE_ENV=test jest --watch --passWithNoTests --runInBand",
