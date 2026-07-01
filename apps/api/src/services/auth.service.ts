@@ -19,7 +19,9 @@ export async function signIn({ email, password }: SignInBody) {
   const valid = await bcrypt.compare(password, user.password);
   if (!valid) throw invalidCredentialsError();
 
-  const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET as string);
+  const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET as string, {
+    expiresIn: '7d',
+  });
   await authRepository.createSession(user.id, token);
 
   return { token, user: { id: user.id, email: user.email } };
