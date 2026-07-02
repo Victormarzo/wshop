@@ -24,5 +24,5 @@ export async function signIn({ email, password }: SignInBody) {
   });
   await authRepository.createSession(user.id, token);
 
-  return { token, user: { id: user.id, email: user.email } };
+  return { token, user: { id: user.id, email: user.email, isAdmin: user.isAdmin } };
 }

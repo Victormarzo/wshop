@@ -4,6 +4,7 @@ import bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
+  await prisma.enrollment.deleteMany({});
   await prisma.activity.deleteMany({});
   await prisma.event.deleteMany({});
   await prisma.session.deleteMany({});
