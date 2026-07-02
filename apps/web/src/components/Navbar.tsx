@@ -8,7 +8,7 @@ type NavbarProps = {
 
 export default function Navbar({ showBack = false }: NavbarProps) {
   const navigate = useNavigate();
-  const { setUserData } = useUser();
+  const { userData, setUserData } = useUser();
 
   function handleSignOut() {
     setUserData({ token: '', user: null });
@@ -18,7 +18,7 @@ export default function Navbar({ showBack = false }: NavbarProps) {
   if (showBack) {
     return (
       <header className="bg-white border-b px-6 py-4 flex items-center gap-4">
-        <Button variant="outline" size="sm" onClick={() => navigate('/events')}>
+        <Button variant="outline" size="sm" onClick={() => navigate(-1)}>
           ← Voltar
         </Button>
         <h1 className="text-xl font-bold">wshop</h1>
@@ -36,6 +36,11 @@ export default function Navbar({ showBack = false }: NavbarProps) {
         <Button variant="ghost" size="sm" onClick={() => navigate('/enrollments')}>
           Minhas inscrições
         </Button>
+        {userData.user?.isAdmin && (
+          <Button variant="ghost" size="sm" onClick={() => navigate('/admin/events')}>
+            Admin
+          </Button>
+        )}
       </div>
       <Button variant="outline" size="sm" onClick={handleSignOut}>
         Sair

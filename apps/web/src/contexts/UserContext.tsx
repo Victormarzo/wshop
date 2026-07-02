@@ -3,7 +3,7 @@ import useLocalStorage from '@/hooks/useLocalStorage';
 
 type UserData = {
   token: string;
-  user: { id: number; email: string } | null;
+  user: { id: number; email: string; isAdmin: boolean } | null;
 };
 
 type UserContextType = {

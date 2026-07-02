@@ -11,6 +11,7 @@ export async function createUser(params: Partial<User> = {}): Promise<User> {
     data: {
       email: params.email || faker.internet.email(),
       password: hashedPassword,
+      isAdmin: params.isAdmin ?? false,
     },
   });
 }

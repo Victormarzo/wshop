@@ -4,6 +4,7 @@ import bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
+  await prisma.enrollment.deleteMany({});
   await prisma.activity.deleteMany({});
   await prisma.event.deleteMany({});
   await prisma.session.deleteMany({});
@@ -94,15 +95,16 @@ async function main() {
 
   const hashedPassword = await bcrypt.hash('senha123', 10);
   await prisma.user.create({
-    data: {
-      email: 'participante@jornada.com',
-      password: hashedPassword,
-    },
+    data: { email: 'participante@jornada.com', password: hashedPassword },
+  });
+  await prisma.user.create({
+    data: { email: 'admin@jornada.com', password: hashedPassword, isAdmin: true },
   });
 
   console.log(`✓ Evento: ${event.title}`);
   console.log('✓ Atividades: 2 palestras, 2 oficinas, 2 visitas técnicas');
   console.log('✓ Usuário de teste: participante@jornada.com / senha123');
+  console.log('✓ Admin: admin@jornada.com / senha123');
 }
 
 main()

@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import httpStatus from 'http-status';
 import * as jwt from 'jsonwebtoken';
-import { unauthorizedError } from '@/errors';
+import { unauthorizedError, forbiddenError } from '@/errors';
 import { prisma } from '@/config';
 
 export async function authenticateToken(req: Request, res: Response, next: NextFunction) {
@@ -22,6 +22,12 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
   } catch {
     return generateUnauthorizedResponse(res);
   }
+}
+
+export async function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  const user = await prisma.user.findUnique({ where: { id: req.userId } });
+  if (!user?.isAdmin) return res.status(httpStatus.FORBIDDEN).send(forbiddenError());
+  return next();
 }
 
 function generateUnauthorizedResponse(res: Response) {
