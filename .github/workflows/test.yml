@@ -40,6 +40,9 @@ jobs:
 
       - run: pnpm install
 
+      - name: Generate Prisma client
+        run: pnpm --filter @wshop/api exec prisma generate
+
       - name: Run migrations
         run: pnpm --filter @wshop/api run migration:run
         env:
