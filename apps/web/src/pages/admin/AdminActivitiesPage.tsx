@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -63,8 +64,7 @@ export default function AdminActivitiesPage() {
     });
   }
 
-  if (loading) return <div className="p-8 text-slate-500">Carregando...</div>;
-  if (!event) return <div className="p-8 text-red-500">Evento não encontrado.</div>;
+  if (!loading && !event) return <div className="p-8 text-red-500">Evento não encontrado.</div>;
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -74,19 +74,38 @@ export default function AdminActivitiesPage() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h2 className="text-2xl font-bold">Atividades</h2>
-            <p className="text-slate-500 text-sm">{event.title}</p>
+            <p className="text-slate-500 text-sm">{event?.title}</p>
           </div>
           <Button onClick={() => navigate(`/admin/events/${id}/activities/new`)}>
             Nova Atividade
           </Button>
         </div>
 
-        {event.activities?.length === 0 && (
+        {!loading && event?.activities?.length === 0 && (
           <p className="text-slate-500">Nenhuma atividade cadastrada.</p>
         )}
 
         <div className="flex flex-col gap-4">
-          {event.activities?.map((activity) => (
+          {loading &&
+            Array.from({ length: 3 }).map((_, i) => (
+              <Card key={i}>
+                <CardHeader className="pb-2">
+                  <div className="flex items-start justify-between gap-4">
+                    <Skeleton className="h-5 w-2/3" />
+                    <div className="flex gap-2">
+                      <Skeleton className="h-8 w-16" />
+                      <Skeleton className="h-8 w-16" />
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-1">
+                  <Skeleton className="h-4 w-1/4 rounded-full" />
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-4 w-1/3" />
+                </CardContent>
+              </Card>
+            ))}
+          {event?.activities?.map((activity) => (
             <Card key={activity.id}>
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between gap-4">
