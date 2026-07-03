@@ -34,9 +34,12 @@ export default function EventsPage() {
           {events?.map((event) => (
             <Card
               key={event.id}
-              className="cursor-pointer hover:shadow-md transition-shadow"
+              className="cursor-pointer hover:shadow-md transition-shadow overflow-hidden"
               onClick={() => navigate(`/events/${event.id}`)}
             >
+              {event.imageUrl && (
+                <img src={event.imageUrl} alt={event.title} className="w-full h-40 object-cover" />
+              )}
               <CardHeader>
                 <CardTitle>{event.title}</CardTitle>
               </CardHeader>

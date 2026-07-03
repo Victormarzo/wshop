@@ -87,6 +87,14 @@ export default function EventDetailPage() {
       <Navbar showBack />
 
       <main className="max-w-3xl mx-auto px-4 py-8">
+        {event.imageUrl && (
+          <img
+            src={event.imageUrl}
+            alt={event.title}
+            className="w-full h-52 object-cover rounded-xl mb-6"
+          />
+        )}
+
         <div className="mb-8">
           <h2 className="text-2xl font-bold mb-1">{event.title}</h2>
           <p className="text-slate-600 mb-4">{event.description}</p>
