@@ -3,6 +3,7 @@ import { useParams, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import Navbar from '@/components/Navbar';
 import { getEvent, type Event } from '@/services/events.service';
 import { getEnrollments, enroll, type Enrollment } from '@/services/enrollments.service';
@@ -78,8 +79,7 @@ export default function EventDetailPage() {
     });
   }
 
-  if (loading) return <div className="p-8 text-slate-500">Carregando...</div>;
-  if (error || !event)
+  if (!loading && (error || !event))
     return <div className="p-8 text-red-500">{error || 'Evento não encontrado.'}</div>;
 
   return (
@@ -87,68 +87,98 @@ export default function EventDetailPage() {
       <Navbar showBack />
 
       <main className="max-w-3xl mx-auto px-4 py-8">
-        {event.imageUrl && (
-          <img
-            src={event.imageUrl}
-            alt={event.title}
-            className="w-full h-52 object-cover rounded-xl mb-6"
-          />
+        {loading ? (
+          <>
+            <Skeleton className="w-full h-52 rounded-xl mb-6" />
+            <div className="mb-8 flex flex-col gap-2">
+              <Skeleton className="h-7 w-1/2" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-4 w-1/4 mt-2" />
+            </div>
+            <Skeleton className="h-5 w-24 mb-4" />
+            <div className="flex flex-col gap-4">
+              {Array.from({ length: 2 }).map((_, i) => (
+                <Card key={i}>
+                  <CardHeader className="pb-2">
+                    <Skeleton className="h-5 w-2/3" />
+                  </CardHeader>
+                  <CardContent className="flex flex-col gap-2">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-8 w-24 mt-1" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            {event!.imageUrl && (
+              <img
+                src={event!.imageUrl}
+                alt={event!.title}
+                className="w-full h-52 object-cover rounded-xl mb-6"
+              />
+            )}
+
+            <div className="mb-8">
+              <h2 className="text-2xl font-bold mb-1">{event!.title}</h2>
+              <p className="text-slate-600 mb-4">{event!.description}</p>
+              <p className="text-sm text-slate-500">{event!.location}</p>
+            </div>
+
+            <h3 className="text-lg font-semibold mb-4">Atividades</h3>
+
+            {event!.activities?.length === 0 && (
+              <p className="text-slate-500">Nenhuma atividade cadastrada.</p>
+            )}
+
+            <div className="flex flex-col gap-4">
+              {event!.activities?.map((activity) => {
+                const enrolled = isEnrolled(activity.id);
+                return (
+                  <Card key={activity.id}>
+                    <CardHeader className="pb-2">
+                      <div className="flex items-start justify-between gap-4">
+                        <CardTitle className="text-base">{activity.title}</CardTitle>
+                        <span className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-full whitespace-nowrap">
+                          {ACTIVITY_TYPE_LABEL[activity.type]}
+                        </span>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-3">
+                      <p className="text-sm text-slate-600">{activity.description}</p>
+                      <div className="text-xs text-slate-500 flex flex-col gap-0.5">
+                        <p>
+                          {formatDateTime(activity.startTime)} — {formatDateTime(activity.endTime)}
+                        </p>
+                        <p>{activity.location}</p>
+                        <p>
+                          {activity.capacity - (activity._count?.enrollments ?? 0)} vagas
+                          disponíveis
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Button
+                          size="sm"
+                          disabled={enrolled || enrolling === activity.id}
+                          onClick={() => handleEnroll(activity.id)}
+                        >
+                          {enrolled
+                            ? 'Inscrito'
+                            : enrolling === activity.id
+                              ? 'Inscrevendo...'
+                              : 'Inscrever-se'}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </>
         )}
-
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold mb-1">{event.title}</h2>
-          <p className="text-slate-600 mb-4">{event.description}</p>
-          <p className="text-sm text-slate-500">{event.location}</p>
-        </div>
-
-        <h3 className="text-lg font-semibold mb-4">Atividades</h3>
-
-        {event.activities?.length === 0 && (
-          <p className="text-slate-500">Nenhuma atividade cadastrada.</p>
-        )}
-
-        <div className="flex flex-col gap-4">
-          {event.activities?.map((activity) => {
-            const enrolled = isEnrolled(activity.id);
-            return (
-              <Card key={activity.id}>
-                <CardHeader className="pb-2">
-                  <div className="flex items-start justify-between gap-4">
-                    <CardTitle className="text-base">{activity.title}</CardTitle>
-                    <span className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-full whitespace-nowrap">
-                      {ACTIVITY_TYPE_LABEL[activity.type]}
-                    </span>
-                  </div>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-3">
-                  <p className="text-sm text-slate-600">{activity.description}</p>
-                  <div className="text-xs text-slate-500 flex flex-col gap-0.5">
-                    <p>
-                      {formatDateTime(activity.startTime)} — {formatDateTime(activity.endTime)}
-                    </p>
-                    <p>{activity.location}</p>
-                    <p>
-                      {activity.capacity - (activity._count?.enrollments ?? 0)} vagas disponíveis
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Button
-                      size="sm"
-                      disabled={enrolled || enrolling === activity.id}
-                      onClick={() => handleEnroll(activity.id)}
-                    >
-                      {enrolled
-                        ? 'Inscrito'
-                        : enrolling === activity.id
-                          ? 'Inscrevendo...'
-                          : 'Inscrever-se'}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
       </main>
     </div>
   );

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -63,13 +64,30 @@ export default function AdminEventsPage() {
           <Button onClick={() => navigate('/admin/events/new')}>Novo Evento</Button>
         </div>
 
-        {loading && <p className="text-slate-500">Carregando...</p>}
-
         {!loading && events.length === 0 && (
           <p className="text-slate-500">Nenhum evento cadastrado.</p>
         )}
 
         <div className="flex flex-col gap-4">
+          {loading &&
+            Array.from({ length: 3 }).map((_, i) => (
+              <Card key={i}>
+                <CardHeader className="pb-2">
+                  <div className="flex items-start justify-between gap-4">
+                    <Skeleton className="h-5 w-2/3" />
+                    <div className="flex gap-2">
+                      <Skeleton className="h-8 w-20" />
+                      <Skeleton className="h-8 w-16" />
+                      <Skeleton className="h-8 w-16" />
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-1">
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-4 w-1/3" />
+                </CardContent>
+              </Card>
+            ))}
           {events.map((event) => (
             <Card key={event.id}>
               <CardHeader className="pb-2">

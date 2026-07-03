@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import Navbar from '@/components/Navbar';
 import { getEnrollments, cancelEnrollment, type Enrollment } from '@/services/enrollments.service';
 
@@ -56,7 +57,6 @@ export default function EnrollmentsPage() {
       <main className="max-w-3xl mx-auto px-4 py-8">
         <h2 className="text-2xl font-bold mb-6">Minhas inscrições</h2>
 
-        {loading && <p className="text-slate-500">Carregando...</p>}
         {error && <p className="text-red-500">Erro ao carregar inscrições.</p>}
 
         {!loading && enrollments.length === 0 && (
@@ -64,6 +64,24 @@ export default function EnrollmentsPage() {
         )}
 
         <div className="flex flex-col gap-4">
+          {loading &&
+            Array.from({ length: 3 }).map((_, i) => (
+              <Card key={i}>
+                <CardHeader className="pb-2">
+                  <div className="flex items-start justify-between gap-4">
+                    <Skeleton className="h-5 w-2/3" />
+                    <Skeleton className="h-5 w-16 rounded-full" />
+                  </div>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-1">
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-3 w-1/3" />
+                  </div>
+                  <Skeleton className="h-8 w-32" />
+                </CardContent>
+              </Card>
+            ))}
           {enrollments.map((enrollment) => (
             <Card
               key={enrollment.id}

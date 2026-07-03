@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import Navbar from '@/components/Navbar';
 import useAsync from '@/hooks/useAsync';
 import { getEvents, type Event } from '@/services/events.service';
@@ -23,7 +24,6 @@ export default function EventsPage() {
       <main className="max-w-3xl mx-auto px-4 py-8">
         <h2 className="text-2xl font-bold mb-6">Eventos</h2>
 
-        {loading && <p className="text-slate-500">Carregando...</p>}
         {error && <p className="text-red-500">Erro ao carregar eventos.</p>}
 
         {events && events.length === 0 && (
@@ -31,6 +31,20 @@ export default function EventsPage() {
         )}
 
         <div className="flex flex-col gap-4">
+          {loading &&
+            Array.from({ length: 3 }).map((_, i) => (
+              <Card key={i} className="overflow-hidden">
+                <Skeleton className="w-full h-40" />
+                <CardHeader>
+                  <Skeleton className="h-5 w-2/3" />
+                </CardHeader>
+                <CardContent className="flex flex-col gap-2">
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-4 w-1/3" />
+                </CardContent>
+              </Card>
+            ))}
           {events?.map((event) => (
             <Card
               key={event.id}
