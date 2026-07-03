@@ -60,7 +60,7 @@ export default function AdminEventFormPage() {
         await createEvent(payload);
         toast.success('Evento criado.');
       }
-      navigate('/admin/events');
+      navigate('/admin/events', { replace: true });
     } catch {
       toast.error('Erro ao salvar evento.');
     } finally {

@@ -74,7 +74,7 @@ export default function AdminActivityFormPage() {
         await createActivity(form);
         toast.success('Atividade criada.');
       }
-      navigate(backPath);
+      navigate(backPath, { replace: true });
     } catch {
       toast.error('Erro ao salvar atividade.');
     } finally {
