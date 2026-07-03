@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -50,7 +51,6 @@ export default function AdminActivityFormPage() {
   });
 
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
 
   const backPath = isEdit
     ? `/admin/events/${form.eventId}/activities`
@@ -66,16 +66,17 @@ export default function AdminActivityFormPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    setError('');
     try {
       if (isEdit) {
         await updateActivity(Number(activityId), form);
+        toast.success('Atividade atualizada.');
       } else {
         await createActivity(form);
+        toast.success('Atividade criada.');
       }
       navigate(backPath);
     } catch {
-      setError('Erro ao salvar atividade.');
+      toast.error('Erro ao salvar atividade.');
     } finally {
       setSaving(false);
     }
@@ -171,8 +172,6 @@ export default function AdminActivityFormPage() {
               required
             />
           </div>
-
-          {error && <p className="text-red-500 text-sm">{error}</p>}
 
           <Button type="submit" disabled={saving}>
             {saving ? 'Salvando...' : 'Salvar'}
