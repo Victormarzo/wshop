@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Navbar from '@/components/Navbar';
@@ -31,6 +32,9 @@ export default function EnrollmentsPage() {
     try {
       await cancelEnrollment(enrollmentId);
       setEnrollments((prev) => prev.filter((en) => en.id !== enrollmentId));
+      toast.success('Inscrição cancelada.');
+    } catch {
+      toast.error('Erro ao cancelar inscrição.');
     } finally {
       setCanceling(null);
     }

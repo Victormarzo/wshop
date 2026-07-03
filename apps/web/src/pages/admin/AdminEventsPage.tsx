@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -36,6 +37,9 @@ export default function AdminEventsPage() {
     try {
       await deleteEvent(confirmId);
       setEvents((prev) => prev.filter((e) => e.id !== confirmId));
+      toast.success('Evento excluído.');
+    } catch {
+      toast.error('Erro ao excluir evento.');
     } finally {
       setDeleting(null);
     }

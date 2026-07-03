@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,7 +27,6 @@ export default function AdminEventFormPage() {
   });
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!isEdit) return;
@@ -51,17 +51,18 @@ export default function AdminEventFormPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    setError('');
     try {
       const payload = { ...form, imageUrl: form.imageUrl || null };
       if (isEdit) {
         await updateEvent(Number(id), payload);
+        toast.success('Evento atualizado.');
       } else {
         await createEvent(payload);
+        toast.success('Evento criado.');
       }
       navigate('/admin/events');
     } catch {
-      setError('Erro ao salvar evento.');
+      toast.error('Erro ao salvar evento.');
     } finally {
       setSaving(false);
     }
@@ -139,8 +140,6 @@ export default function AdminEventFormPage() {
               onChange={handleChange}
             />
           </div>
-
-          {error && <p className="text-red-500 text-sm">{error}</p>}
 
           <Button type="submit" disabled={saving}>
             {saving ? 'Salvando...' : 'Salvar'}

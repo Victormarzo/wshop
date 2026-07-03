@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -45,6 +46,9 @@ export default function AdminActivitiesPage() {
       setEvent((prev) =>
         prev ? { ...prev, activities: prev.activities?.filter((a) => a.id !== confirmId) } : prev,
       );
+      toast.success('Atividade excluída.');
+    } catch {
+      toast.error('Erro ao excluir atividade.');
     } finally {
       setDeleting(null);
     }

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Navbar from '@/components/Navbar';
@@ -21,7 +22,6 @@ export default function EventDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [enrolling, setEnrolling] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState<Record<number, string>>({});
 
   useEffect(() => {
     getEvent(Number(id))
@@ -50,16 +50,16 @@ export default function EventDetailPage() {
           ),
         };
       });
-      setFeedback((prev) => ({ ...prev, [activityId]: 'Inscrição realizada!' }));
+      toast.success('Inscrição realizada!');
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } })?.response?.status;
       const message =
         status === 409
-          ? 'Você já está inscrito.'
+          ? 'Você já está inscrito nesta atividade.'
           : status === 400
-            ? 'Atividade sem vagas.'
+            ? 'Atividade sem vagas disponíveis.'
             : 'Erro ao realizar inscrição.';
-      setFeedback((prev) => ({ ...prev, [activityId]: message }));
+      toast.error(message);
     } finally {
       setEnrolling(null);
     }
@@ -135,9 +135,6 @@ export default function EventDetailPage() {
                           ? 'Inscrevendo...'
                           : 'Inscrever-se'}
                     </Button>
-                    {feedback[activity.id] && (
-                      <p className="text-sm text-slate-600">{feedback[activity.id]}</p>
-                    )}
                   </div>
                 </CardContent>
               </Card>
