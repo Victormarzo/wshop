@@ -1,11 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import Navbar from '@/components/Navbar';
-import { getEvent, type Event } from '@/services/events.service';
+import ActivityCalendar from '@/components/ActivityCalendar';
+import { getEvent, type Event, type Activity } from '@/services/events.service';
 import { getEnrollments, enroll, type Enrollment } from '@/services/enrollments.service';
 
 const ACTIVITY_TYPE_LABEL: Record<string, string> = {
@@ -23,6 +24,8 @@ export default function EventDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [enrolling, setEnrolling] = useState<number | null>(null);
+  const [highlightedId, setHighlightedId] = useState<number | null>(null);
+  const activityRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   useEffect(() => {
     getEvent(Number(id))
@@ -64,6 +67,12 @@ export default function EventDetailPage() {
     } finally {
       setEnrolling(null);
     }
+  }
+
+  function handleSelectActivity(activity: Activity) {
+    activityRefs.current[activity.id]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setHighlightedId(activity.id);
+    setTimeout(() => setHighlightedId((id) => (id === activity.id ? null : id)), 1500);
   }
 
   function isEnrolled(activityId: number) {
@@ -128,6 +137,15 @@ export default function EventDetailPage() {
               <p className="text-sm text-slate-500">{event!.location}</p>
             </div>
 
+            {event!.activities && event!.activities.length > 0 && (
+              <ActivityCalendar
+                activities={event!.activities}
+                eventStartDate={new Date(event!.startDate)}
+                eventEndDate={new Date(event!.endDate)}
+                onSelectActivity={handleSelectActivity}
+              />
+            )}
+
             <h3 className="text-lg font-semibold mb-4">Atividades</h3>
 
             {event!.activities?.length === 0 && (
@@ -138,7 +156,17 @@ export default function EventDetailPage() {
               {event!.activities?.map((activity) => {
                 const enrolled = isEnrolled(activity.id);
                 return (
-                  <Card key={activity.id}>
+                  <Card
+                    key={activity.id}
+                    ref={(el) => {
+                      activityRefs.current[activity.id] = el;
+                    }}
+                    className={
+                      highlightedId === activity.id
+                        ? 'ring-2 ring-blue-500 transition-shadow'
+                        : 'transition-shadow'
+                    }
+                  >
                     <CardHeader className="pb-2">
                       <div className="flex items-start justify-between gap-4">
                         <CardTitle className="text-base">{activity.title}</CardTitle>
