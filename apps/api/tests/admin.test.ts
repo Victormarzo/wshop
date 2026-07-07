@@ -1,7 +1,7 @@
 import supertest from 'supertest';
 import httpStatus from 'http-status';
 import { faker } from '@faker-js/faker';
-import { ActivityType } from '@prisma/client';
+import { ActivityType, Event } from '@prisma/client';
 import { app } from '@/app';
 import { cleanDb, generateValidToken } from '@test/helpers';
 import { createUser } from '@test/factories/users.factory';
@@ -20,15 +20,22 @@ function validEventBody() {
   };
 }
 
-function validActivityBody(eventId: number) {
+function validActivityBody(eventId: number, event?: Event) {
+  const startTime = event
+    ? faker.date.between({ from: event.startDate, to: event.endDate })
+    : faker.date.future();
+  const endTime = event
+    ? faker.date.between({ from: startTime, to: event.endDate })
+    : faker.date.future();
+
   return {
     eventId,
     title: faker.lorem.words(3),
     description: faker.lorem.sentence(),
     type: ActivityType.PALESTRA,
     capacity: 30,
-    startTime: faker.date.future().toISOString(),
-    endTime: faker.date.future().toISOString(),
+    startTime: startTime.toISOString(),
+    endTime: endTime.toISOString(),
     location: faker.location.city(),
   };
 }
@@ -169,12 +176,25 @@ describe('POST /activities', () => {
     const admin = await createUser({ isAdmin: true });
     const token = await generateValidToken(admin.id);
     const event = await createEvent();
-    const body = validActivityBody(event.id);
+    const body = validActivityBody(event.id, event);
 
     const res = await server.post('/activities').set('Authorization', `Bearer ${token}`).send(body);
 
     expect(res.status).toBe(httpStatus.CREATED);
     expect(res.body).toMatchObject({ title: body.title, eventId: event.id });
+  });
+
+  it('should return 400 when activity is outside the event date range', async () => {
+    const admin = await createUser({ isAdmin: true });
+    const token = await generateValidToken(admin.id);
+    const event = await createEvent();
+    const body = {
+      ...validActivityBody(event.id, event),
+      startTime: faker.date.past().toISOString(),
+    };
+
+    const res = await server.post('/activities').set('Authorization', `Bearer ${token}`).send(body);
+    expect(res.status).toBe(httpStatus.BAD_REQUEST);
   });
 });
 
@@ -216,6 +236,20 @@ describe('PUT /activities/:id', () => {
 
     expect(res.status).toBe(httpStatus.OK);
     expect(res.body).toMatchObject({ id: activity.id, title: 'Atividade Atualizada' });
+  });
+
+  it('should return 400 when updated activity falls outside the event date range', async () => {
+    const admin = await createUser({ isAdmin: true });
+    const token = await generateValidToken(admin.id);
+    const event = await createEvent();
+    const activity = await createActivity(event.id);
+
+    const res = await server
+      .put(`/activities/${activity.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ startTime: faker.date.past().toISOString() });
+
+    expect(res.status).toBe(httpStatus.BAD_REQUEST);
   });
 });
 
