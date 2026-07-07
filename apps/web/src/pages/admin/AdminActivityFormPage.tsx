@@ -75,8 +75,13 @@ export default function AdminActivityFormPage() {
         toast.success('Atividade criada.');
       }
       navigate(backPath, { replace: true });
-    } catch {
-      toast.error('Erro ao salvar atividade.');
+    } catch (err: unknown) {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      const message =
+        status === 400
+          ? 'A atividade precisa ocorrer dentro do período do evento.'
+          : 'Erro ao salvar atividade.';
+      toast.error(message);
     } finally {
       setSaving(false);
     }

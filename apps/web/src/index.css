@@ -57,3 +57,42 @@
     @apply bg-background text-foreground;
   }
 }
+
+.activity-calendar .rbc-calendar {
+  font-family: inherit;
+  font-size: 0.875rem;
+}
+
+.activity-calendar .rbc-toolbar button {
+  color: theme('colors.slate.600');
+  border-color: theme('colors.slate.200');
+  border-radius: theme('borderRadius.md');
+}
+
+.activity-calendar .rbc-toolbar button:hover,
+.activity-calendar .rbc-toolbar button.rbc-active {
+  background-color: theme('colors.slate.100');
+  color: theme('colors.slate.900');
+}
+
+.activity-calendar .rbc-toolbar-label {
+  font-weight: 600;
+}
+
+.activity-calendar .rbc-header,
+.activity-calendar .rbc-time-content,
+.activity-calendar .rbc-time-header-content,
+.activity-calendar .rbc-timeslot-group,
+.activity-calendar .rbc-day-bg + .rbc-day-bg,
+.activity-calendar .rbc-time-view {
+  border-color: theme('colors.slate.200');
+}
+
+.activity-calendar .rbc-today {
+  background-color: theme('colors.blue.50');
+}
+
+.activity-calendar .rbc-event {
+  border-radius: theme('borderRadius.md');
+  padding: 2px 6px;
+}
