@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import Navbar from '@/components/Navbar';
-import ActivityCalendar from '@/components/ActivityCalendar';
+import ActivityCalendar, { ACTIVITY_TYPE_COLOR } from '@/components/ActivityCalendar';
 import { getEvent, type Event, type Activity } from '@/services/events.service';
 import { getEnrollments, enroll, type Enrollment } from '@/services/enrollments.service';
 
@@ -14,6 +14,8 @@ const ACTIVITY_TYPE_LABEL: Record<string, string> = {
   OFICINA: 'Oficina',
   VISITA_TECNICA: 'Visita Técnica',
 };
+
+const ALL_ACTIVITY_TYPES = Object.keys(ACTIVITY_TYPE_LABEL) as Activity['type'][];
 
 export default function EventDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -25,6 +27,9 @@ export default function EventDetailPage() {
   const [error, setError] = useState('');
   const [enrolling, setEnrolling] = useState<number | null>(null);
   const [highlightedId, setHighlightedId] = useState<number | null>(null);
+  const [selectedTypes, setSelectedTypes] = useState<Set<Activity['type']>>(
+    new Set(ALL_ACTIVITY_TYPES),
+  );
   const activityRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   useEffect(() => {
@@ -75,6 +80,15 @@ export default function EventDetailPage() {
     setTimeout(() => setHighlightedId((id) => (id === activity.id ? null : id)), 1500);
   }
 
+  function toggleType(type: Activity['type']) {
+    setSelectedTypes((prev) => {
+      const next = new Set(prev);
+      if (next.has(type)) next.delete(type);
+      else next.add(type);
+      return next;
+    });
+  }
+
   function isEnrolled(activityId: number) {
     return enrollments.some((e) => e.activityId === activityId);
   }
@@ -90,6 +104,8 @@ export default function EventDetailPage() {
 
   if (!loading && (error || !event))
     return <div className="p-8 text-red-500">{error || 'Evento não encontrado.'}</div>;
+
+  const filteredActivities = event?.activities?.filter((a) => selectedTypes.has(a.type)) ?? [];
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -138,12 +154,41 @@ export default function EventDetailPage() {
             </div>
 
             {event!.activities && event!.activities.length > 0 && (
-              <ActivityCalendar
-                activities={event!.activities}
-                eventStartDate={new Date(event!.startDate)}
-                eventEndDate={new Date(event!.endDate)}
-                onSelectActivity={handleSelectActivity}
-              />
+              <>
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {ALL_ACTIVITY_TYPES.map((type) => {
+                    const active = selectedTypes.has(type);
+                    return (
+                      <button
+                        key={type}
+                        type="button"
+                        onClick={() => toggleType(type)}
+                        className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border transition-colors ${
+                          active
+                            ? 'border-transparent text-white'
+                            : 'border-slate-300 text-slate-500 bg-white'
+                        }`}
+                        style={active ? { backgroundColor: ACTIVITY_TYPE_COLOR[type] } : undefined}
+                      >
+                        <span
+                          className="w-2 h-2 rounded-full"
+                          style={{
+                            backgroundColor: active ? 'white' : ACTIVITY_TYPE_COLOR[type],
+                          }}
+                        />
+                        {ACTIVITY_TYPE_LABEL[type]}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <ActivityCalendar
+                  activities={filteredActivities}
+                  eventStartDate={new Date(event!.startDate)}
+                  eventEndDate={new Date(event!.endDate)}
+                  onSelectActivity={handleSelectActivity}
+                />
+              </>
             )}
 
             <h3 className="text-lg font-semibold mb-4">Atividades</h3>
@@ -152,8 +197,14 @@ export default function EventDetailPage() {
               <p className="text-slate-500">Nenhuma atividade cadastrada.</p>
             )}
 
+            {event!.activities &&
+              event!.activities.length > 0 &&
+              filteredActivities.length === 0 && (
+                <p className="text-slate-500">Nenhuma atividade encontrada para esse filtro.</p>
+              )}
+
             <div className="flex flex-col gap-4">
-              {event!.activities?.map((activity) => {
+              {filteredActivities.map((activity) => {
                 const enrolled = isEnrolled(activity.id);
                 return (
                   <Card

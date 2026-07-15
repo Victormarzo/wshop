@@ -18,7 +18,7 @@ const localizer = dateFnsLocalizer({
   locales: { 'pt-BR': ptBR },
 });
 
-const ACTIVITY_TYPE_COLOR: Record<Activity['type'], string> = {
+export const ACTIVITY_TYPE_COLOR: Record<Activity['type'], string> = {
   PALESTRA: '#2563eb',
   OFICINA: '#16a34a',
   VISITA_TECNICA: '#d97706',
