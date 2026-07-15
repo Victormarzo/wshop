@@ -12,6 +12,15 @@ export async function findEnrollmentByUserAndActivity(userId: number, activityId
   return prisma.enrollment.findUnique({ where: { userId_activityId: { userId, activityId } } });
 }
 
+export async function findOverlappingEnrollment(userId: number, startTime: Date, endTime: Date) {
+  return prisma.enrollment.findFirst({
+    where: {
+      userId,
+      activity: { startTime: { lt: endTime }, endTime: { gt: startTime } },
+    },
+  });
+}
+
 export async function createEnrollment(userId: number, activityId: number) {
   return prisma.enrollment.create({ data: { userId, activityId } });
 }

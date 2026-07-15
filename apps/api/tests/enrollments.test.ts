@@ -55,6 +55,50 @@ describe('POST /enrollments', () => {
     expect(res.status).toBe(httpStatus.CONFLICT);
   });
 
+  it('should return 400 when activity overlaps another activity the user is already enrolled in', async () => {
+    const user = await createUser();
+    const token = await generateValidToken(user.id);
+    const event = await createEvent();
+    const oficina = await createActivity(event.id, {
+      startTime: new Date('2026-08-01T14:00:00Z'),
+      endTime: new Date('2026-08-01T16:00:00Z'),
+    });
+    const palestra = await createActivity(event.id, {
+      startTime: new Date('2026-08-01T15:00:00Z'),
+      endTime: new Date('2026-08-01T17:00:00Z'),
+    });
+    await createEnrollment(user.id, oficina.id);
+
+    const res = await server
+      .post('/enrollments')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ activityId: palestra.id });
+
+    expect(res.status).toBe(httpStatus.BAD_REQUEST);
+  });
+
+  it('should return 201 when activity does not overlap another enrolled activity', async () => {
+    const user = await createUser();
+    const token = await generateValidToken(user.id);
+    const event = await createEvent();
+    const oficina = await createActivity(event.id, {
+      startTime: new Date('2026-08-01T14:00:00Z'),
+      endTime: new Date('2026-08-01T16:00:00Z'),
+    });
+    const palestra = await createActivity(event.id, {
+      startTime: new Date('2026-08-01T16:00:00Z'),
+      endTime: new Date('2026-08-01T18:00:00Z'),
+    });
+    await createEnrollment(user.id, oficina.id);
+
+    const res = await server
+      .post('/enrollments')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ activityId: palestra.id });
+
+    expect(res.status).toBe(httpStatus.CREATED);
+  });
+
   it('should return 400 when activity is at full capacity', async () => {
     const user = await createUser();
     const other = await createUser();
