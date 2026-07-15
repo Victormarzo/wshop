@@ -61,13 +61,18 @@ export default function EventDetailPage() {
       });
       toast.success('Inscrição realizada!');
     } catch (err: unknown) {
-      const status = (err as { response?: { status?: number } })?.response?.status;
+      const response = (err as { response?: { status?: number; data?: { message?: string } } })
+        ?.response;
+      const status = response?.status;
+      const apiMessage = response?.data?.message;
       const message =
         status === 409
           ? 'Você já está inscrito nesta atividade.'
-          : status === 400
-            ? 'Atividade sem vagas disponíveis.'
-            : 'Erro ao realizar inscrição.';
+          : status === 400 && apiMessage === 'Time conflict with another enrolled activity'
+            ? 'Você já está inscrito em outra atividade nesse mesmo horário.'
+            : status === 400
+              ? 'Atividade sem vagas disponíveis.'
+              : 'Erro ao realizar inscrição.';
       toast.error(message);
     } finally {
       setEnrolling(null);

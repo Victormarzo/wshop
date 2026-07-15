@@ -8,6 +8,13 @@ export async function enroll(userId: number, activityId: number) {
   const existing = await enrollmentsRepository.findEnrollmentByUserAndActivity(userId, activityId);
   if (existing) throw conflictError('User already enrolled in this activity');
 
+  const overlapping = await enrollmentsRepository.findOverlappingEnrollment(
+    userId,
+    activity.startTime,
+    activity.endTime,
+  );
+  if (overlapping) throw badRequestError('Time conflict with another enrolled activity');
+
   const count = await enrollmentsRepository.countEnrollmentsByActivity(activityId);
   if (count >= activity.capacity) throw badRequestError('Activity is at full capacity');
 
