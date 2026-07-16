@@ -7,7 +7,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import Navbar from '@/components/Navbar';
 import ActivityCalendar, { ACTIVITY_TYPE_COLOR } from '@/components/ActivityCalendar';
 import { getEvent, type Event, type Activity } from '@/services/events.service';
-import { getEnrollments, enroll, type Enrollment } from '@/services/enrollments.service';
+import {
+  getEnrollments,
+  enroll,
+  cancelEnrollment,
+  type Enrollment,
+} from '@/services/enrollments.service';
 
 const ACTIVITY_TYPE_LABEL: Record<string, string> = {
   PALESTRA: 'Palestra',
@@ -26,6 +31,7 @@ export default function EventDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [enrolling, setEnrolling] = useState<number | null>(null);
+  const [canceling, setCanceling] = useState<number | null>(null);
   const [highlightedId, setHighlightedId] = useState<number | null>(null);
   const [selectedTypes, setSelectedTypes] = useState<Set<Activity['type']>>(
     new Set(ALL_ACTIVITY_TYPES),
@@ -76,6 +82,33 @@ export default function EventDetailPage() {
       toast.error(message);
     } finally {
       setEnrolling(null);
+    }
+  }
+
+  async function handleCancel(activityId: number) {
+    const enrollment = enrollments.find((e) => e.activityId === activityId);
+    if (!enrollment) return;
+
+    setCanceling(activityId);
+    try {
+      await cancelEnrollment(enrollment.id);
+      setEnrollments((prev) => prev.filter((e) => e.id !== enrollment.id));
+      setEvent((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          activities: prev.activities?.map((a) =>
+            a.id === activityId
+              ? { ...a, _count: { enrollments: Math.max((a._count?.enrollments ?? 1) - 1, 0) } }
+              : a,
+          ),
+        };
+      });
+      toast.success('Inscrição cancelada.');
+    } catch {
+      toast.error('Erro ao cancelar inscrição.');
+    } finally {
+      setCanceling(null);
     }
   }
 
@@ -244,17 +277,24 @@ export default function EventDetailPage() {
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
-                        <Button
-                          size="sm"
-                          disabled={enrolled || enrolling === activity.id}
-                          onClick={() => handleEnroll(activity.id)}
-                        >
-                          {enrolled
-                            ? 'Inscrito'
-                            : enrolling === activity.id
-                              ? 'Inscrevendo...'
-                              : 'Inscrever-se'}
-                        </Button>
+                        {enrolled ? (
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            disabled={canceling === activity.id}
+                            onClick={() => handleCancel(activity.id)}
+                          >
+                            {canceling === activity.id ? 'Cancelando...' : 'Cancelar inscrição'}
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            disabled={enrolling === activity.id}
+                            onClick={() => handleEnroll(activity.id)}
+                          >
+                            {enrolling === activity.id ? 'Inscrevendo...' : 'Inscrever-se'}
+                          </Button>
+                        )}
                       </div>
                     </CardContent>
                   </Card>
