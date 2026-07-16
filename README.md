@@ -80,13 +80,12 @@ pnpm --filter @wshop/api run test
   - vagas disponíveis (capacidade)
   - atividade dentro do período do evento (checado na criação/edição pelo admin)
   - conflito de horário entre inscrições do participante (qualquer evento/local) — admin pode cadastrar atividades com horários sobrepostos, só a inscrição do participante é bloqueada
-- Cancelamento de inscrição (tela "Minhas inscrições")
+- Cancelamento de inscrição (tela "Minhas inscrições" e diretamente no card da atividade na página do evento)
 - Painel admin: CRUD de eventos e atividades, com controle de acesso por `isAdmin`
 - Notificações via toast (sonner) em todas as ações relevantes
 
 ### Em desenvolvimento / próximos passos
 
-- Botão de cancelar inscrição direto no card da atividade (hoje só existe na tela de inscrições)
 - Waitlist para atividades lotadas
 - CORS restrito ao domínio de produção do Vercel
 - Notificação por email na inscrição (Resend)
